@@ -145,6 +145,10 @@ func _success(x):
     set(v):
         sunset_fade_end_elevation = v
         _sync_sunset_fade()
+## The ambient light's energy added while the sun sets, as much as the sunset's colours show (_sunset_blend: none by
+## day nor by night) - the low sky's glow lighting the scene; 0: the ambient is the day's and the night's alone
+@export_range(0.0, 4.0, 0.01) var sunset_ambient_energy: float = 0.8:
+    set(v):  sunset_ambient_energy = v; _update_sun_transform()
 ## Sun elevation the sun's disc starts to redden at and keeps the day's colour above - its own
 ## window, higher than the sky's: following the sky's the disc stood pale pink 3 to 8 degrees up
 @export_range(0.0, 45.0, 0.1, "suffix:°") var sunset_disc_fade_start_elevation: float = 4.0:
@@ -1396,7 +1400,7 @@ func _update_sun_transform() -> void:
     if _environment:
         var env = _environment
         env.ambient_light_color =  night_ambient_color.lerp( day_ambient_color, _day_blend)
-        env.ambient_light_energy = lerp( night_ambient_energy,  day_ambient_energy, pow(_day_blend, 0.5)) + _sunset_blend * 0.8
+        env.ambient_light_energy = lerp( night_ambient_energy,  day_ambient_energy, pow(_day_blend, 0.5)) + _sunset_blend * sunset_ambient_energy
 
         var fog_day_mix =  night_fog_color.lerp( day_fog_color, _day_blend)
         match fog_mode:
@@ -1495,7 +1499,7 @@ func _apply_state_params(env: Environment, light: DirectionalLight3D) -> void:
     overcast_ambient_color.a = 1.0
     env.ambient_light_color = env.ambient_light_color.lerp(overcast_ambient_color, overcast_cooling * 0.82)
     # the sunset's brightening of the ambient (_update_sun_transform()) as much as the cover shows it
-    env.ambient_light_energy -= (_sunset_blend - sunset_seen) * 0.8
+    env.ambient_light_energy -= (_sunset_blend - sunset_seen) * sunset_ambient_energy
     env.ambient_light_energy *= maxf(0.18, 1.0 - sky_overcast * clouds_ambient_occlusion)
     # The fog takes the light of the clouds over it: under a heavy cover the sky stood white over a
     # fogged terrain and a horizon (the sky below it is the fog's) in the clear day's dark blue. As

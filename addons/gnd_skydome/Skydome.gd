@@ -84,6 +84,12 @@ var _rid: RID = SkydomeServer.skydome_create()
     set(v):
         sunset_fade_end_elevation = v
         _set_param(&"sunset_fade_end_elevation", v)
+## The ambient light's energy added while the sun sets, as much as the sunset's colours show (_sunset_blend: none by
+## day nor by night) - the low sky's glow lighting the scene; 0: the ambient is the day's and the night's alone
+@export_range(0.0, 4.0, 0.01) var sunset_ambient_energy: float = 0.8:
+    set(v):
+        sunset_ambient_energy = v
+        _set_param(&"sunset_ambient_energy", v)
 ## Sun elevation the sun's disc starts to redden at and keeps the day's colour above - its own
 ## window, higher than the sky's: following the sky's the disc stood pale pink 3 to 8 degrees up
 @export_range(0.0, 45.0, 0.1, "suffix:°") var sunset_disc_fade_start_elevation: float = 4.0:
