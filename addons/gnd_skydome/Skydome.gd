@@ -559,6 +559,11 @@ var _rid: RID = SkydomeServer.skydome_create()
     set(v):
         clouds_sun_occlusion = v
         _set_param(&"clouds_sun_occlusion", v)
+## How much softer and wider the sun's disk and halo are behind a full cloud (0: as sharp as in a clear sky)
+@export_range(0.0, 32.0, 0.1) var clouds_sun_softness: float = 0.0:
+    set(v):
+        clouds_sun_softness = v
+        _set_param(&"clouds_sun_softness", v)
 
 @export_group("Sun", "sun")
 @export var sun_day_color: Color = Color(1, 0.98, 0.9, 1):

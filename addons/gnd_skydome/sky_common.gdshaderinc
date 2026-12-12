@@ -102,6 +102,9 @@ const float GROUND_EDGE = 0.02;
 
 // how much of the sun's light a cloud in front of it takes away (Skydome: clouds_sun_occlusion)
 uniform float sun_cloud_occlusion : hint_range(0.0, 1.0) = 0.8;
+// how much softer and wider the sun's disk and halo are behind a full cloud (Skydome: clouds_sun_softness): their
+// softness and size times 1 + their cover (the cloud in front of them, or a heavy cover) times it; 0 leaves them sharp
+uniform float clouds_sun_softness : hint_range(0.0, 32.0) = 0.0;
 
 uniform vec3 custom_sun_dir = vec3(0.0, 1.0, 0.0);
 uniform vec3 custom_moon_dir = vec3(0.0, -1.0, 0.0);

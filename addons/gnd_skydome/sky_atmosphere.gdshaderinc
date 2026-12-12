@@ -185,15 +185,21 @@ void sky() {
 	float horizon_blur_factor = pow(1.0 - saturate(sun_alt * 5.0 + 0.1), 2.5);
 
 	float disk_radius = 0.015 * sun_disk_size * get_solar_disk_scale(sun_alt);
+	// What covers the sun's disk and halo: the cloud in front of it, or a heavy cover (overcast_veil) - the
+	// clouds thin out towards the horizon, and a low sun shone through a full cover
+	float sun_cover = max(cloud_mask, overcast_veil);
+	float sun_visibility = 1.0 - sun_cover * sun_cloud_occlusion;
 	// Increase softness massively at the horizon (up to 8x softer)
-	float disk_soft = disk_radius * sun_disk_softness * (1.0 + horizon_blur_factor * 8.0);
+	// and behind the cover as it hides the sun (clouds_sun_softness)
+	float cloud_blur = 1.0 + sun_cover * clouds_sun_softness;
+	float disk_soft = disk_radius * sun_disk_softness * (1.0 + horizon_blur_factor * 8.0) * cloud_blur;
 	float disk = smoothstep(1.0 - disk_radius - disk_soft, 1.0 - disk_radius, flattened_sun_dot);
 
 	float sun_glow_visibility = smoothstep(-0.10, 0.04, sun_alt);
 	sun_glow_visibility = pow(sun_glow_visibility, 0.6);
 
 	// Also expand the halo slightly at the horizon to merge with the blurred disk
-	float active_halo_size = sun_halo_size * (1.0 + horizon_blur_factor * 1.5);
+	float active_halo_size = sun_halo_size * (1.0 + horizon_blur_factor * 1.5) * cloud_blur;
 	float halo = pow(saturate(sun_dot), 1.0 / (0.08 * active_halo_size)) * sun_halo_strength * sun_glow_visibility;
 	float atmosphere = pow(saturate(sun_dot), 1.0 / (0.35 * sun_atmosphere_size)) * sun_atmosphere_strength * sun_glow_visibility;
 
@@ -201,9 +207,9 @@ void sky() {
 
 	// Sun extinction at horizon (solid drawing)
 	float sun_extinction = mix(1.0, 0.2, pow(1.0 - saturate(sun_alt * 5.0 + 0.1), 2.0));
-	final_color += sun_body * disk * sky_visibility * sun_disk_strength * sun_extinction * body_above_horizon;
-	final_color += sun_body * halo * sky_visibility * glow_above_horizon;
-	final_color += sun_body * atmosphere * sky_visibility * glow_above_horizon;
+	final_color += sun_body * disk * sun_visibility * sun_disk_strength * sun_extinction * body_above_horizon;
+	final_color += sun_body * halo * sun_visibility * glow_above_horizon;
+	final_color += sun_body * atmosphere * sun_visibility * glow_above_horizon;
 
 	// Moon
 	float moon_dot = dot(dir, custom_moon_dir);

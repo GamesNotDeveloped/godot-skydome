@@ -112,6 +112,13 @@ lower by its dip the higher the camera stands (the world's Y taken as the height
 A scene that draws its ground only so far turns on the Skydome's `shader_ground_visible`: the sky draws the
 ground under that horizon too (the haze over it), so they set behind it, not in the air over the scene's edge.
 
+## Behind the clouds
+
+A cloud in front of the sun takes `clouds_sun_occlusion` of its disk's and halo's light, and makes them softer and
+wider by `clouds_sun_softness` (0 by default: as sharp as in a clear sky) - behind a heavy cover the sun is a blurred
+bright patch, not a disk. A heavy cover hides it as a cloud in front of it does, wherever it stands: the clouds thin
+out towards the horizon, and a low sun shone through them.
+
 ## Tests
 
 GUT tests in `addons/gnd_skydome/tests`, run in the demo project (GUT is the `vendor/gut` submodule):

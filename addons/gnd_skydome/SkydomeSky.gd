@@ -567,6 +567,11 @@ func _success(x):
     set(v):
         clouds_sun_occlusion = v
         _set_shader_param("sun_cloud_occlusion", v)
+## How much softer and wider the sun's disk and halo are behind a full cloud (0: as sharp as in a clear sky)
+@export_range(0.0, 32.0, 0.1) var clouds_sun_softness: float = 0.0:
+    set(v):
+        clouds_sun_softness = v
+        _set_shader_param("clouds_sun_softness", v)
 
 @export_group("Sun", "sun")
 @export var sun_day_color: Color = Color(1, 0.98, 0.9, 1):
@@ -1180,6 +1185,7 @@ func _sync_sky_shader_params() -> void:
     _sky_material.set_shader_parameter("cloud_forward_scatter", clouds_forward_scatter)
     _sky_material.set_shader_parameter("cloud_backscatter", clouds_backscatter)
     _sky_material.set_shader_parameter("sun_cloud_occlusion", clouds_sun_occlusion)
+    _sky_material.set_shader_parameter("clouds_sun_softness", clouds_sun_softness)
 
     _sky_material.set_shader_parameter("cloud_time", _get_cloud_time_value())
     _sky_material.set_shader_parameter("cloud_motion_time", _cloud_motion_time)
