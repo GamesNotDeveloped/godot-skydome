@@ -234,6 +234,13 @@ func _success(x):
     set(v):
         shader_ground_albedo = v
         _set_shader_param("ground_albedo", v)
+## The sky drawn shows the ground under the horizon the camera sees too (its light as the cubemap's ground,
+## shader_ground_albedo), the haze over it: the sun, the moon and the stars set behind it, not in the air over the
+## ground a scene draws only so far
+@export var shader_ground_visible: bool = false:
+    set(v):
+        shader_ground_visible = v
+        _set_shader_param("ground_visible", v)
 @export var shader_zenith_curve: float = 0.405:
     set(v):
         shader_zenith_curve = v
@@ -1100,6 +1107,7 @@ func _sync_sky_shader_params() -> void:
     _sky_material.set_shader_parameter("horizon_softness", shader_horizon_softness)
     _sky_material.set_shader_parameter("ground_enabled", shader_ground_enabled)
     _sky_material.set_shader_parameter("ground_albedo", shader_ground_albedo)
+    _sky_material.set_shader_parameter("ground_visible", shader_ground_visible)
     _sky_material.set_shader_parameter("zenith_curve", shader_zenith_curve)
     _sky_material.set_shader_parameter("horizon_glow_strength", shader_horizon_glow_strength)
     _sky_material.set_shader_parameter("atmosphere_horizon_level", shader_atmosphere_horizon_level)
@@ -1505,9 +1513,10 @@ func _apply_state_params(env: Environment, light: DirectionalLight3D) -> void:
         light.light_color = light.light_color.lerp(Color(0.58, 0.62, 0.68, 1.0), overcast_cooling * 0.94)
         light.light_color = light.light_color.lerp(storm_flash_light_color, current_lightning_flash * 0.8)
 
-    # the light on a level ground the cubemap's ground reflects (shader_ground_enabled): the sky's - the mean of its
+    # the light on a level ground the cubemap's and the drawn ground reflect (shader_ground_enabled,
+    # shader_ground_visible): the sky's - the mean of its
     # horizon and its zenith, the day's or the night's - and the sun's or the moon's as high as it stands
-    if shader_ground_enabled:
+    if shader_ground_enabled or shader_ground_visible:
         var day_sky: Color = (shader_horizon_color.srgb_to_linear() + shader_zenith_color.srgb_to_linear()) / 2.0 \
                 * shader_sky_energy
         var night_sky: Color = (shader_night_horizon_color.srgb_to_linear()

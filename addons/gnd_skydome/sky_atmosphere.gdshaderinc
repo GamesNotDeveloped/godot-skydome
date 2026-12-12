@@ -70,11 +70,16 @@ void sky() {
 	night_base += night_horizon_color * night_glow * horizon_glow_strength;
 	night_base *= night_sky_energy;
 
+	// How far over the horizon the camera sees this direction is (the sine of the elevation), and the ground's
+	// light under it (ground_enabled, ground_visible)
+	float above_horizon = dir.y - get_horizon_sine(POSITION.y);
+	float above_ground = smoothstep(-GROUND_EDGE, 0.0, above_horizon);
+	vec3 ground = ground_light * ground_albedo;
+
 	// The radiance cubemap (and the ambient light from it) only takes the gradient - and with ground_enabled
 	// the ground's light under the horizon the camera sees
 	if (AT_CUBEMAP_PASS) {
-		float above_ground = ground_enabled ? smoothstep(-GROUND_EDGE, 0.0, dir.y - get_horizon_sine(POSITION.y)) : 1.0;
-		COLOR = mix(ground_light * ground_albedo, mix(night_base, day_base, day_blend), above_ground);
+		COLOR = mix(ground, mix(night_base, day_base, day_blend), ground_enabled ? above_ground : 1.0);
 	}
 #ifdef CLOUDS_HALF_RES
 	else if (AT_HALF_RES_PASS) {
@@ -84,13 +89,14 @@ void sky() {
 	}
 #endif
 	else {
-	vec3 final_color = mix(night_base, day_base, day_blend);
+	// with ground_visible the ground drawn under the horizon too, the haze over it as over the sky: the sun, the
+	// moon and the stars set behind it (show_below_horizon off), not in the air over it
+	vec3 final_color = mix(ground, mix(night_base, day_base, day_blend), ground_visible ? above_ground : 1.0);
 	float sun_dot = dot(dir, custom_sun_dir);
 	// What the ground leaves of the sun, the moon and the stars in this direction: all of them, or
 	// with show_below_horizon off their disks and the stars cut by the horizon the camera sees and
 	// their glows fading out just under it - cut at 0, a setting sun was cut in the air over the
 	// ground seen from a height
-	float above_horizon = dir.y - get_horizon_sine(POSITION.y);
 	float body_above_horizon = show_below_horizon ? 1.0 : smoothstep(-HORIZON_BODY_EDGE, 0.0, above_horizon);
 	float glow_above_horizon = show_below_horizon ? 1.0 : smoothstep(-HORIZON_GLOW_FADE, 0.0, above_horizon);
 

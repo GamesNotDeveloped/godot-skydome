@@ -184,6 +184,13 @@ var _rid: RID = SkydomeServer.skydome_create()
     set(v):
         shader_ground_albedo = v
         _set_param(&"shader_ground_albedo", v)
+## The sky drawn shows the ground under the horizon the camera sees too (its light as the cubemap's ground,
+## shader_ground_albedo), the haze over it: the sun, the moon and the stars set behind it, not in the air over the
+## ground a scene draws only so far
+@export var shader_ground_visible: bool = false:
+    set(v):
+        shader_ground_visible = v
+        _set_param(&"shader_ground_visible", v)
 @export var shader_zenith_curve: float = 0.405:
     set(v):
         shader_zenith_curve = v

@@ -109,6 +109,8 @@ a see-through water with no bed under it, for one - a set moon is seen there. Th
 `gnd_skydome/sky/show_below_horizon` (`true` by default) turned off cuts their disks and the stars
 by the horizon and fades their glows out just under it - the sea's horizon as the camera sees it,
 lower by its dip the higher the camera stands (the world's Y taken as the height over the sea).
+A scene that draws its ground only so far turns on the Skydome's `shader_ground_visible`: the sky draws the
+ground under that horizon too (the haze over it), so they set behind it, not in the air over the scene's edge.
 
 ## Tests
 

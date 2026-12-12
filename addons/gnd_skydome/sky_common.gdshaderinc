@@ -94,6 +94,8 @@ const float HORIZON_GLOW_FADE = 0.05;
 // (linear, Skydome sets it) times the ground's albedo, the sky's colours above it over GROUND_EDGE (the sine of the
 // elevation, about a degree)
 uniform bool ground_enabled = false;
+// The sky drawn shows that ground too (Skydome: shader_ground_visible)
+uniform bool ground_visible = false;
 uniform float ground_albedo : hint_range(0.0, 1.0) = 0.1;
 uniform vec3 ground_light = vec3(0.0);
 const float GROUND_EDGE = 0.02;
