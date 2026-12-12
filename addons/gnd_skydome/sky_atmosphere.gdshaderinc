@@ -70,9 +70,11 @@ void sky() {
 	night_base += night_horizon_color * night_glow * horizon_glow_strength;
 	night_base *= night_sky_energy;
 
-	// The radiance cubemap (and the ambient light from it) only takes the gradient
+	// The radiance cubemap (and the ambient light from it) only takes the gradient - and with ground_enabled
+	// the ground's light under the horizon the camera sees
 	if (AT_CUBEMAP_PASS) {
-		COLOR = mix(night_base, day_base, day_blend);
+		float above_ground = ground_enabled ? smoothstep(-GROUND_EDGE, 0.0, dir.y - get_horizon_sine(POSITION.y)) : 1.0;
+		COLOR = mix(ground_light * ground_albedo, mix(night_base, day_base, day_blend), above_ground);
 	}
 #ifdef CLOUDS_HALF_RES
 	else if (AT_HALF_RES_PASS) {

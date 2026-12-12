@@ -90,6 +90,13 @@ uniform bool high_quality_sky = true;
 uniform bool show_below_horizon = true;
 const float HORIZON_BODY_EDGE = 0.002;
 const float HORIZON_GLOW_FADE = 0.05;
+// The radiance cubemap's ground under the horizon (Skydome: shader_ground_enabled): the light on a level ground
+// (linear, Skydome sets it) times the ground's albedo, the sky's colours above it over GROUND_EDGE (the sine of the
+// elevation, about a degree)
+uniform bool ground_enabled = false;
+uniform float ground_albedo : hint_range(0.0, 1.0) = 0.1;
+uniform vec3 ground_light = vec3(0.0);
+const float GROUND_EDGE = 0.02;
 
 // how much of the sun's light a cloud in front of it takes away (Skydome: clouds_sun_occlusion)
 uniform float sun_cloud_occlusion : hint_range(0.0, 1.0) = 0.8;

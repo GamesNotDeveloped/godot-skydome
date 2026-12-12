@@ -172,6 +172,18 @@ var _rid: RID = SkydomeServer.skydome_create()
     set(v):
         shader_horizon_softness = v
         _set_param(&"shader_horizon_softness", v)
+## The radiance cubemap - the ambient light, the reflections and SDFGI's sky - takes under the horizon the ground's
+## light (ground_albedo times the sun's or the moon's light on a level ground and the sky's), not the sky's lower
+## colours: they lit every wall and shaded face from below as brightly as the sky does. The sky drawn stays as it is
+@export var shader_ground_enabled: bool = false:
+    set(v):
+        shader_ground_enabled = v
+        _set_param(&"shader_ground_enabled", v)
+## The ground's albedo the cubemap's ground reflects the light with (shader_ground_enabled), linear
+@export_range(0.0, 1.0, 0.01) var shader_ground_albedo: float = 0.1:
+    set(v):
+        shader_ground_albedo = v
+        _set_param(&"shader_ground_albedo", v)
 @export var shader_zenith_curve: float = 0.405:
     set(v):
         shader_zenith_curve = v

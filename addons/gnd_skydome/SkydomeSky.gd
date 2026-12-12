@@ -222,6 +222,18 @@ func _success(x):
     set(v):
         shader_horizon_softness = v
         _set_shader_param("horizon_softness", v)
+## The radiance cubemap - the ambient light, the reflections and SDFGI's sky - takes under the horizon the ground's
+## light (ground_albedo times the sun's or the moon's light on a level ground and the sky's), not the sky's lower
+## colours: they lit every wall and shaded face from below as brightly as the sky does. The sky drawn stays as it is
+@export var shader_ground_enabled: bool = false:
+    set(v):
+        shader_ground_enabled = v
+        _set_shader_param("ground_enabled", v)
+## The ground's albedo the cubemap's ground reflects the light with (shader_ground_enabled), linear
+@export_range(0.0, 1.0, 0.01) var shader_ground_albedo: float = 0.1:
+    set(v):
+        shader_ground_albedo = v
+        _set_shader_param("ground_albedo", v)
 @export var shader_zenith_curve: float = 0.405:
     set(v):
         shader_zenith_curve = v
@@ -1086,6 +1098,8 @@ func _sync_sky_shader_params() -> void:
     _sky_material.set_shader_parameter("sky_energy", shader_sky_energy)
     _sky_material.set_shader_parameter("horizon_height", shader_horizon_height)
     _sky_material.set_shader_parameter("horizon_softness", shader_horizon_softness)
+    _sky_material.set_shader_parameter("ground_enabled", shader_ground_enabled)
+    _sky_material.set_shader_parameter("ground_albedo", shader_ground_albedo)
     _sky_material.set_shader_parameter("zenith_curve", shader_zenith_curve)
     _sky_material.set_shader_parameter("horizon_glow_strength", shader_horizon_glow_strength)
     _sky_material.set_shader_parameter("atmosphere_horizon_level", shader_atmosphere_horizon_level)
@@ -1490,6 +1504,18 @@ func _apply_state_params(env: Environment, light: DirectionalLight3D) -> void:
         light.light_energy += current_lightning_flash * lerpf(storm_flash_light_energy_clear, storm_flash_light_energy_overcast, sky_overcast)
         light.light_color = light.light_color.lerp(Color(0.58, 0.62, 0.68, 1.0), overcast_cooling * 0.94)
         light.light_color = light.light_color.lerp(storm_flash_light_color, current_lightning_flash * 0.8)
+
+    # the light on a level ground the cubemap's ground reflects (shader_ground_enabled): the sky's - the mean of its
+    # horizon and its zenith, the day's or the night's - and the sun's or the moon's as high as it stands
+    if shader_ground_enabled:
+        var day_sky: Color = (shader_horizon_color.srgb_to_linear() + shader_zenith_color.srgb_to_linear()) / 2.0 \
+                * shader_sky_energy
+        var night_sky: Color = (shader_night_horizon_color.srgb_to_linear()
+                + shader_night_zenith_color.srgb_to_linear()) / 2.0 * shader_night_sky_energy
+        var ground_light: Color = night_sky.lerp(day_sky, _day_blend)
+        if light:
+            ground_light += light.light_color.srgb_to_linear() * light.light_energy * maxf(light.global_basis.z.y, 0.0)
+        _set_shader_param("ground_light", Vector3(ground_light.r, ground_light.g, ground_light.b))
 
     if env == null:
         return
