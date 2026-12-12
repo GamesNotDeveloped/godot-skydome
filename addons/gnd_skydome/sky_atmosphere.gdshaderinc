@@ -85,10 +85,12 @@ void sky() {
 	vec3 final_color = mix(night_base, day_base, day_blend);
 	float sun_dot = dot(dir, custom_sun_dir);
 	// What the ground leaves of the sun, the moon and the stars in this direction: all of them, or
-	// with show_below_horizon off their disks and the stars cut by the horizon and their glows
-	// fading out just under it
-	float body_above_horizon = show_below_horizon ? 1.0 : smoothstep(-HORIZON_BODY_EDGE, 0.0, dir.y);
-	float glow_above_horizon = show_below_horizon ? 1.0 : smoothstep(-HORIZON_GLOW_FADE, 0.0, dir.y);
+	// with show_below_horizon off their disks and the stars cut by the horizon the camera sees and
+	// their glows fading out just under it - cut at 0, a setting sun was cut in the air over the
+	// ground seen from a height
+	float above_horizon = dir.y - get_horizon_sine(POSITION.y);
+	float body_above_horizon = show_below_horizon ? 1.0 : smoothstep(-HORIZON_BODY_EDGE, 0.0, above_horizon);
+	float glow_above_horizon = show_below_horizon ? 1.0 : smoothstep(-HORIZON_GLOW_FADE, 0.0, above_horizon);
 
 	if (!high_quality_sky) {
 		float sun_disk = smoothstep(0.998, 1.0, sun_dot) * body_above_horizon;

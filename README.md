@@ -107,7 +107,8 @@ The sky draws the sun, the moon and the stars on its whole sphere, under the hor
 ground hides them in a scene that has one. Where nothing covers the lower half of the sky - through
 a see-through water with no bed under it, for one - a set moon is seen there. The project setting
 `gnd_skydome/sky/show_below_horizon` (`true` by default) turned off cuts their disks and the stars
-by the horizon and fades their glows out just under it.
+by the horizon and fades their glows out just under it - the sea's horizon as the camera sees it,
+lower by its dip the higher the camera stands (the world's Y taken as the height over the sea).
 
 ## Tests
 

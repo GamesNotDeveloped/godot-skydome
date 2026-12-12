@@ -85,8 +85,8 @@ group_uniforms Moon;
 uniform bool high_quality_sky = true;
 // Whether the sun, the moon and the stars are drawn below the horizon too (SkydomeSettings:
 // SHOW_BELOW_HORIZON) - off, the ground hides them: their disks and the stars cut by the
-// horizon within HORIZON_BODY_EDGE, their glows fading out within HORIZON_GLOW_FADE under it (as
-// the sine of the elevation)
+// horizon (the sea's as the camera sees it, get_horizon_sine()) within HORIZON_BODY_EDGE, their
+// glows fading out within HORIZON_GLOW_FADE under it (as the sine of the elevation)
 uniform bool show_below_horizon = true;
 const float HORIZON_BODY_EDGE = 0.002;
 const float HORIZON_GLOW_FADE = 0.05;
@@ -129,6 +129,16 @@ float get_observer_radius_km(float latitude_rad) {
 		(equatorial_num * equatorial_num + polar_num * polar_num) /
 		(equatorial_den * equatorial_den + polar_den * polar_den)
 	);
+}
+
+// The sine of the elevation of the sea's horizon seen from [camera_y] (the world's Y, taken as the
+// height over the sea): under 0 by its dip, as far as the camera stands over the sea - at 266 m half a
+// degree, about the sun's disk - the Earth's radius the observer's latitude's
+float get_horizon_sine(float camera_y) {
+	float radius_m = get_observer_radius_km(radians(observer_latitude_deg)) * 1000.0;
+	float height_m = max(camera_y, 0.0);
+	// cos(dip) = R / (R + h), so sin(dip) = sqrt(h (2R + h)) / (R + h), without 1 - cos^2's cancellation
+	return -sqrt(height_m * (2.0 * radius_m + height_m)) / (radius_m + height_m);
 }
 
 float get_solar_disk_scale(float sun_alt) {
