@@ -548,6 +548,13 @@ func _success(x):
     set(v):
         clouds_ambient_occlusion = v
         _update_sun_transform()
+## Share of the sun's or the moon's light the clouds take away (clouds_light_occlusion) that they give back as ambient
+## light, as it fell on a level ground (times the height of the sun): under a cover the light goes diffuse - the lit
+## sides dimmer, the shaded ones lighter, the contrast falling as the cover thickens. 0 gives none back
+@export_range(0.0, 4.0, 0.01) var clouds_light_diffusion: float = 0.0:
+    set(v):
+        clouds_light_diffusion = v
+        _update_sun_transform()
 ## Share of the sky's own brightness a full cloud cover takes away, by day and by night
 @export_range(0.0, 1.0, 0.01) var clouds_sky_occlusion: float = 0.46:
     set(v):
@@ -1506,6 +1513,8 @@ func _apply_state_params(env: Environment, light: DirectionalLight3D) -> void:
     _set_shader_param("moon_size", lerpf(moon_size, moon_size * 0.72, cloud_mix * 0.85))
     _set_shader_param("moon_glow_strength", maxf(0.0, moon_glow_strength * (1.0 - cloud_mix * 0.96)))
 
+    # the light the clouds take of the sun or the moon on a level ground, given back as ambient (clouds_light_diffusion)
+    var diffused: float = 0.0
     if light:
         if _is_daytime:
             light.light_color = day_light_color.lerp(sunset_light_color, sunset_seen)
@@ -1513,8 +1522,10 @@ func _apply_state_params(env: Environment, light: DirectionalLight3D) -> void:
         if clouds_renderer:
             light_occlusion *= clampf(clouds_renderer.get_light_occlusion_share(self), 0.0, 1.0)
         # the clouds' share less what their shadows on the ground take; a weather's in full
-        light.light_energy *= 1.0 - maxf(maxf(final_cloud_density, cloud_mix) * light_occlusion,
+        var taken: float = maxf(maxf(final_cloud_density, cloud_mix) * light_occlusion,
             weather_overcast * clouds_light_occlusion)
+        diffused = light.light_energy * taken * maxf(light.global_basis.z.y, 0.0) * clouds_light_diffusion
+        light.light_energy *= 1.0 - taken
         light.light_energy += current_lightning_flash * lerpf(storm_flash_light_energy_clear, storm_flash_light_energy_overcast, sky_overcast)
         light.light_color = light.light_color.lerp(Color(0.58, 0.62, 0.68, 1.0), overcast_cooling * 0.94)
         light.light_color = light.light_color.lerp(storm_flash_light_color, current_lightning_flash * 0.8)
@@ -1542,6 +1553,7 @@ func _apply_state_params(env: Environment, light: DirectionalLight3D) -> void:
     # the sunset's brightening of the ambient (_update_sun_transform()) as much as the cover shows it
     env.ambient_light_energy -= (_sunset_blend - sunset_seen) * sunset_ambient_energy
     env.ambient_light_energy *= maxf(0.18, 1.0 - sky_overcast * clouds_ambient_occlusion)
+    env.ambient_light_energy += diffused
     # The fog takes the light of the clouds over it: under a heavy cover the sky stood white over a
     # fogged terrain and a horizon (the sky below it is the fog's) in the clear day's dark blue. As
     # dim against clouds_fog_color as the fog is against the day's, so an overcast night stays dark

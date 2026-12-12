@@ -540,6 +540,13 @@ var _rid: RID = SkydomeServer.skydome_create()
     set(v):
         clouds_ambient_occlusion = v
         _set_param(&"clouds_ambient_occlusion", v)
+## Share of the sun's or the moon's light the clouds take away (clouds_light_occlusion) that they give back as ambient
+## light, as it fell on a level ground (times the height of the sun): under a cover the light goes diffuse - the lit
+## sides dimmer, the shaded ones lighter, the contrast falling as the cover thickens. 0 gives none back
+@export_range(0.0, 4.0, 0.01) var clouds_light_diffusion: float = 0.0:
+    set(v):
+        clouds_light_diffusion = v
+        _set_param(&"clouds_light_diffusion", v)
 ## Share of the sky's own brightness a full cloud cover takes away, by day and by night
 @export_range(0.0, 1.0, 0.01) var clouds_sky_occlusion: float = 0.46:
     set(v):

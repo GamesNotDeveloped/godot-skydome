@@ -119,6 +119,10 @@ wider by `clouds_sun_softness` (0 by default: as sharp as in a clear sky) - behi
 bright patch, not a disk. A heavy cover hides it as a cloud in front of it does, wherever it stands: the clouds thin
 out towards the horizon, and a low sun shone through them.
 
+What the clouds take of the sun's light (`clouds_light_occlusion`) they give back as ambient light by
+`clouds_light_diffusion` (0 by default), as it fell on a level ground: the thicker the cover, the dimmer the lit sides
+and the lighter the shaded ones - the light goes diffuse, and the contrast falls.
+
 ## Tests
 
 GUT tests in `addons/gnd_skydome/tests`, run in the demo project (GUT is the `vendor/gut` submodule):
